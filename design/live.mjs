@@ -1,0 +1,7 @@
+// node live.mjs : shows the site on http://localhost:4176 and refreshes the browser after every save. For working on it only.
+import http from 'node:http';import {readFile} from 'node:fs/promises';import {watch} from 'node:fs';import {join,extname,normalize,sep} from 'node:path';import {fileURLToPath} from 'node:url';
+const root=normalize(fileURLToPath(new URL('../',import.meta.url))),open=new Set(),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml'};
+let t;watch(root,{recursive:true},(_,f)=>{if(!f||/^design/.test(f)||/^walk/.test(f))return;clearTimeout(t);t=setTimeout(()=>open.forEach(r=>r.write('data: 1\n\n')),250)});
+http.createServer(async(q,r)=>{const p=decodeURIComponent(q.url.split('?')[0]);if(p==='/__live'){r.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-store'});r.write(':\n\n');open.add(r);q.on('close',()=>open.delete(r));return}
+const f=normalize(join(root,p.endsWith('/')?p+'index.html':p));if(!f.startsWith(root)||f.startsWith(root+'design'+sep)){r.writeHead(404).end();return}
+try{let b=await readFile(f);if(extname(f)==='.html')b=b.toString().replace('</body>','<script>new EventSource("/__live").onmessage=()=>location.reload()</script></body>');r.writeHead(200,{'content-type':type[extname(f)]||'application/octet-stream','cache-control':'no-store'}).end(b)}catch{r.writeHead(404).end()}}).listen(4176,'127.0.0.1',()=>console.log('http://localhost:4176'));

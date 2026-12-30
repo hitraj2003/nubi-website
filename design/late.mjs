@@ -1,0 +1,12 @@
+// node design/late.mjs <folder> <width> <height> : scenes 3 to 6 and the ground below, pictures, what covers what. Needs live.mjs
+import {open} from './cdp.mjs';import {readFileSync} from 'node:fs';
+const [,,dir,w,h]=process.argv,W=+w,H=+h,b=await open(10400+(W*3+H)%400),bad=[];setTimeout(()=>{console.log(w,h,'timed out');process.exit(1)},45000);
+await b.size(W,H,W<700);const shot=n=>b.shot(`${dir}/${w}-${n}.jpg`),src=readFileSync(new URL('./check.mjs',import.meta.url),'utf8'),probe=src.slice(src.indexOf('await b.ev(`(()=>{const R')+12,src.indexOf('return o})()`)')+12);
+const test=async n=>(await b.ev(eval('`'+probe+'`'))).forEach(x=>bad.push(n+': '+x)),to=async(i,ms=2400)=>{await b.ev(`scrollTo({top:story.offsetTop+${i}*step(),behavior:'instant'})`);await b.wait(ms)},slide=(s,v)=>b.ev(`{const e=document.querySelector('${s}');e.value=${v};e.dispatchEvent(new Event('input',{bubbles:true}))}`);
+await b.go('http://localhost:4176/');await b.ev("did.pick='Postgres'");await to(2,3600);await shot('7-limit');await test('limit');await slide('[data-clock]',100);await b.wait(1400);await shot('8-late');await test('late');
+await to(3);await b.ev("document.querySelector('.notch [data-tab=tools]').click()");await b.wait(700);await test('tools');await shot('t-tools');await b.ev("document.querySelector('.notch [data-tool=calc]').click()");await b.wait(500);await test('calc');await b.ev("document.querySelector('.notch [data-tab=music]').click()");await b.wait(600);await shot('9-music');await test('music');
+await to(4);await shot('10-lights');await test('lights');await slide('.notch:not(.measure) [data-level=bright]',30);await b.wait(700);await shot('11-dark');
+await to(5);await shot('12-morning');await test('morning');
+await b.ev("scrollTo({top:document.querySelector('.rest').offsetTop-innerHeight*.35,behavior:'instant'})");await b.wait(500);await shot('13-ground');await b.ev("document.querySelectorAll('details')[1].open=true;scrollTo({top:1e6,behavior:'instant'})");await b.wait(500);await shot('14-end');
+const o=await b.ev(`[...document.querySelectorAll('.rest *,footer *')].filter(e=>e.scrollWidth>e.clientWidth+2&&e.clientWidth&&!e.closest('svg,.btn')||e.getBoundingClientRect().right>innerWidth+1).map(e=>e.tagName+' '+e.textContent.slice(0,20))`);if(o.length)bad.push('ground: '+o);
+console.log(w+'x'+h,'later scenes',bad.length?'\n  '+bad.join('\n  '):'clean',b.logs.length?'ERRORS '+[...new Set(b.logs)]:'no errors');b.close();process.exit(0);

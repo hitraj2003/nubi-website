@@ -1,0 +1,11 @@
+// node design/morning.mjs <folder> <width> <height> [calm] : the sleepers. Needs live.mjs
+import {open} from './cdp.mjs';
+const [,,dir,w,h,calm]=process.argv,W=+w,H=+h,b=await open(11300+(W+H)%300+(calm?1:0));setTimeout(()=>{console.log(w,'timed out');process.exit(1)},30000);const say=(...a)=>console.log(w+'x'+h,calm||'',...a),st=()=>b.ev("[nap.big,nap.right,...nap.up].map(x=>x.toFixed(1)).join(' ')+' | shut '+shut+' | strip '+(body.offsetHeight<50)"),shot=n=>b.shot(`${dir}/${w}-m${n}${calm||''}.jpg`),move=(x,y)=>b.send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y,button:'none'});
+await b.size(W,H,W<700);if(calm)await b.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+await b.go('http://localhost:4176/');await b.ev("did.pick='Postgres';scrollTo({top:story.offsetTop+step()*4,behavior:'instant'})");await b.wait(3600);await b.ev("scrollTo({top:story.offsetTop+step()*5,behavior:'instant'})");
+if(!calm){await b.wait(260);await shot('0');say('frames on the way',await b.ev("new Promise(d=>{const f=[];let l=0;const t=x=>{if(l)f.push(x-l);l=x;x-(t.s??=x)<2600?requestAnimationFrame(t):d('worst '+Math.max(...f).toFixed(0)+'ms over25 '+f.filter(v=>v>25).length)};requestAnimationFrame(t)})"))}
+await b.wait(1700);say('asleep',await st());await shot('1');
+const p=await b.ev("[one.x,one.y-one.h*.5]");await move(...p);await b.wait(600);say('pointing',await st());await shot('2');await move(5,H*.4);await b.wait(1500);say('left alone',await st());
+const g=await b.ev("(()=>{const r=getIt.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");await move(...g);await b.wait(330);await shot('3');await b.wait(600);say('at Download',await st());await move(5,H*.4);await b.wait(1600);
+for(const type of['mousePressed','mouseReleased'])await b.send('Input.dispatchMouseEvent',{type,x:p[0],y:p[1],button:'left',clickCount:1});await b.wait(700);say('poked',await st());await move(5,H*.4);await b.wait(3600);say('asleep again',await st());
+await b.ev('getIt.focus()');await b.wait(600);say('keyboard on Download',await st());await b.ev("getIt.blur();scrollTo(0,0)");await b.wait(3200);say('back home',await b.ev("[scene,K,one.s,nap.small.join()].join(' | ')"));if(b.logs.length)say('ERRORS',b.logs);b.close();process.exit(0);
