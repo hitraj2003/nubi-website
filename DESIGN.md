@@ -45,4 +45,6 @@ The stage is sized from 100svh, never `innerHeight`, so a phone's address bar sl
     node design/song.mjs <folder> <width> <height>    # the choir and the singing headline
     node design/leap.mjs                              # does the ghost's leap stall anywhere
 
-Publish `index.html`, `style.css`, `main.js` and `assets/`. Leave out `design/` and this file.
+## Publishing
+
+Live at https://nubi-notch.vercel.app. A push to `main` of https://github.com/hitraj2003/nubi-website publishes by itself. `.vercelignore` keeps `design/` and this file off the site.
